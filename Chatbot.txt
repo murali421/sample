@@ -1,0 +1,368 @@
+What is it called if ChatBot provides the option within the chat window and how to build this kind of solution?
+
+When a ChatBot provides interactive options or elements directly within the chat window, it is generally referred to as a “Conversational UI” or more specifically:
+
+⸻
+
+✅ Chatbot with Embedded Interactive Options
+
+Also known as:
+	•	Quick Replies
+	•	Suggested Actions
+	•	Button-based Interactions
+	•	Rich Message Elements
+
+These options allow users to click buttons or select options within the conversation flow rather than typing everything manually. This improves user experience, especially on mobile or guided flows (e.g., onboarding, booking, form submission).
+
+⸻
+
+🔧 How to Build This Kind of Chatbot
+
+There are two parts:
+	1.	Frontend (Chat UI) – that renders options (buttons, dropdowns, file upload, etc.)
+	2.	Backend (Bot logic) – that responds based on user selections
+
+Component	Description
+Frontend UI	Custom web-based chat using JavaScript/React or pre-built widget like Botpress, Microsoft Bot Framework WebChat
+Backend Bot Engine	Python (Flask/FastAPI), Node.js (Express), or platforms like Rasa, Dialogflow
+Message Format	JSON messages with type, text, and options/buttons fields
+State Management	Optional state machine or memory to manage dialog context
+
+Example: Flask + HTML + JavaScript Chatbot with Buttons
+
+1. HTML Chat Window (Frontend UI)
+
+If you want your chatbot UI to feel dynamic and app-like, you can go far beyond just text and options.
+The trick is to define a clear message type schema from the backend, so your frontend can render each one differently.
+
+Here’s an extended list of message types and matching UI controls:
+
+Rich Message Types for Chatbot UI
+
+Type	UI Control	Example Usage
+text	Plain text bubble	“Your account has been credited with ₹10,000.”
+markdown	Rendered markdown (bold, lists, code blocks)	Knowledge answers with formatting
+list	<ul> / <ol> bullet points	“Steps to apply for a loan”
+options (quick replies)	Horizontal button chips	[“Check Balance”, “Open Account”]
+dropdown	Select menu	Choose currency or product type
+form	Multi-field form	Name, Email, Account Type
+date_picker	Calendar input	Select appointment date
+number_input	Numeric stepper	Enter withdrawal amount
+slider	Range selector	Select loan tenure 1–30 years
+toggle_switch	On/Off switch	Enable notifications
+carousel	Horizontally scrollable cards	Product recommendations
+image	Image display	Show chart or product photo
+video	Embedded video	Product demo
+file	Download link	PDF bank statement
+file_upload	Upload control	Submit KYC documents
+table	HTML table	Transaction history
+progress_bar	Progress indicator	Loan approval progress
+chart	Bar/pie chart (using Chart.js, D3, etc.)	Spending analysis
+source	List of citation links	RAG retrieved documents
+feedback	Thumbs up/down buttons	Rate bot answer
+alert	Highlighted colored box	Important notice / warning
+loading	Spinner animation	Waiting for API result
+audio	Playable audio file	Voice messages
+map	Embedded map (Google Maps)	Show nearest branch
+code_block	Syntax-highlighted code	API response or script
+rich_card	Card with title, image, description, button	Loan offer card
+accordion	Expand/collapse sections	FAQ answers
+chips	Clickable tags	Filter results
+
+Example JSON Payload With Multiple Types
+
+{
+  "messages": [
+    { "type": "text", "content": "Here’s your monthly expense report:" },
+    { "type": "chart", "content": { "chartType": "pie", "data": [5000, 2000, 3000], "labels": ["Rent", "Food", "Other"] }},
+    { "type": "table", "content": {
+        "headers": ["Date", "Transaction", "Amount"],
+        "rows": [
+          ["2025-08-01", "Salary Credit", "₹50,000"],
+          ["2025-08-03", "Grocery Store", "₹1,500"]
+        ]
+    }},
+    { "type": "options", "content": ["Download PDF", "View Trends"] },
+    { "type": "source", "content": [
+        {"title": "Bank Expense Policy", "url": "https://example.com/policy"},
+        {"title": "FAQ", "url": "https://example.com/faq"}
+    ]}
+  ]
+}
+
+Frontend Rendering Strategy
+	•	Step 1: Backend sends messages[] with type and content
+	•	Step 2: Frontend loops through each message
+	•	Step 3: switch(type) to call a UI rendering function
+	•	Step 4: Append the rendered component to chat history
+
+Example:
+
+Comprehensive Chatbot Message Payload Example
+
+{
+  "messages": [
+    { "type": "text", "content": "Hello! Here’s an example of all supported message types:" },
+    
+    { "type": "markdown", "content": "**Welcome!**\n\nHere is some _formatted text_ with a list:\n- Item 1\n- Item 2" },
+    
+    { "type": "list", "content": ["Step 1: Enter your details", "Step 2: Verify identity", "Step 3: Get confirmation"] },
+    
+    { "type": "options", "content": ["Check Balance", "Open Account", "Talk to Agent"] },
+    
+    { "type": "dropdown", "content": {
+      "label": "Select Currency",
+      "options": ["USD", "EUR", "INR", "GBP"]
+    }},
+    
+    { "type": "form", "content": [
+      { "name": "fullName", "label": "Full Name", "type": "text", "placeholder": "Enter your name" },
+      { "name": "email", "label": "Email", "type": "email", "placeholder": "Enter your email" },
+      { "name": "dob", "label": "Date of Birth", "type": "date" }
+    ]},
+    
+    { "type": "date_picker", "content": { "label": "Select appointment date" }},
+    
+    { "type": "number_input", "content": { "label": "Enter withdrawal amount", "min": 100, "max": 100000, "step": 500 }},
+    
+    { "type": "slider", "content": { "label": "Select loan tenure (years)", "min": 1, "max": 30, "value": 10 }},
+    
+    { "type": "toggle_switch", "content": { "label": "Enable notifications", "value": true }},
+    
+    { "type": "carousel", "content": [
+      { "title": "Loan Offer 1", "description": "Low interest rate", "image": "https://example.com/img1.jpg", "button": { "label": "Apply Now", "action": "apply_loan_1" }},
+      { "title": "Loan Offer 2", "description": "Flexible EMI options", "image": "https://example.com/img2.jpg", "button": { "label": "Apply Now", "action": "apply_loan_2" }}
+    ]},
+    
+    { "type": "image", "content": "https://example.com/chart.png" },
+    
+    { "type": "video", "content": "https://example.com/demo.mp4" },
+    
+    { "type": "file", "content": { "name": "BankStatement_Jan2025.pdf", "url": "https://example.com/statement.pdf" }},
+    
+    { "type": "file_upload", "content": { "label": "Upload your KYC document" }},
+    
+    { "type": "table", "content": {
+      "headers": ["Date", "Transaction", "Amount"],
+      "rows": [
+        ["2025-08-01", "Salary Credit", "₹50,000"],
+        ["2025-08-03", "Grocery Store", "₹1,500"]
+      ]
+    }},
+    
+    { "type": "progress_bar", "content": { "label": "Loan Approval Progress", "value": 70 }},
+    
+    { "type": "chart", "content": {
+      "chartType": "pie",
+      "labels": ["Rent", "Food", "Other"],
+      "data": [5000, 2000, 3000]
+    }},
+    
+    { "type": "source", "content": [
+      { "title": "Bank Expense Policy", "url": "https://example.com/policy" },
+      { "title": "FAQ", "url": "https://example.com/faq" }
+    ]},
+    
+    { "type": "feedback", "content": { "question": "Was this answer helpful?" }},
+    
+    { "type": "alert", "content": { "level": "warning", "text": "Your account will be locked after 3 failed login attempts!" }},
+    
+    { "type": "loading", "content": "Processing your request..." },
+    
+    { "type": "audio", "content": "https://example.com/voice.mp3" },
+    
+    { "type": "map", "content": { "lat": 17.385044, "lng": 78.486671, "label": "Nearest Bank Branch" }},
+    
+    { "type": "code_block", "content": {
+      "language": "python",
+      "code": "def greet():\n    print('Hello from chatbot!')"
+    }},
+    
+    { "type": "rich_card", "content": {
+      "title": "Premium Savings Account",
+      "description": "Earn 7% interest with no minimum balance.",
+      "image": "https://example.com/account.jpg",
+      "button": { "label": "Open Now", "action": "open_account" }
+    }},
+    
+    { "type": "accordion", "content": [
+      { "title": "What is RAG?", "body": "RAG stands for Retrieval-Augmented Generation..." },
+      { "title": "How does it work?", "body": "It retrieves relevant documents and feeds them to an LLM..." }
+    ]},
+    
+    { "type": "chips", "content": ["Loans", "Accounts", "Credit Cards", "Investments"] }
+  ]
+}
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Rich Chatbot UI</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    #chat-window { width: 450px; height: 600px; border: 1px solid #ccc; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; }
+    .bot, .user { margin: 5px; padding: 10px; border-radius: 8px; max-width: 85%; }
+    .bot { background: #f1f1f1; align-self: flex-start; }
+    .user { background: #d1e7dd; align-self: flex-end; }
+    .button-option { margin: 5px 2px; padding: 5px 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 5px; text-align: left; }
+    .progress-container { background: #ddd; border-radius: 10px; overflow: hidden; width: 100%; height: 20px; }
+    .progress-bar { background: #4caf50; height: 100%; text-align: center; color: white; font-size: 12px; }
+    .alert { padding: 10px; border-radius: 5px; margin-top: 5px; }
+    .alert-warning { background: #fff3cd; border: 1px solid #ffeeba; }
+    .alert-info { background: #d1ecf1; border: 1px solid #bee5eb; }
+    .chip { display: inline-block; padding: 5px 10px; background: #eee; border-radius: 15px; margin: 2px; cursor: pointer; }
+    .accordion { background: #eee; padding: 10px; border: none; width: 100%; text-align: left; cursor: pointer; outline: none; }
+    .accordion-content { display: none; padding: 5px; border: 1px solid #ccc; }
+    pre { background: #222; color: #eee; padding: 10px; border-radius: 5px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+
+<h2>Rich Chatbot</h2>
+<div id="chat-window"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const chatWindow = document.getElementById("chat-window");
+
+function appendMessage(html, sender = "bot") {
+  const div = document.createElement("div");
+  div.className = sender;
+  div.innerHTML = html;
+  chatWindow.appendChild(div);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function renderMessage(msg) {
+  switch(msg.type) {
+    case "text":
+      appendMessage(msg.content, "bot");
+      break;
+    case "markdown":
+      appendMessage(marked.parse(msg.content), "bot");
+      break;
+    case "list":
+      appendMessage("<ul>" + msg.content.map(i => `<li>${i}</li>`).join("") + "</ul>", "bot");
+      break;
+    case "options":
+      let buttons = msg.content.map(opt => `<button class="button-option">${opt}</button>`).join("");
+      appendMessage(buttons, "bot");
+      break;
+    case "dropdown":
+      let dd = `<label>${msg.content.label}</label><br><select>${msg.content.options.map(o => `<option>${o}</option>`).join("")}</select>`;
+      appendMessage(dd, "bot");
+      break;
+    case "form":
+      let formHtml = msg.content.map(f => `<label>${f.label}</label><br><input type="${f.type}" placeholder="${f.placeholder || ''}"><br>`).join("");
+      appendMessage(`<form>${formHtml}<button type="submit">Submit</button></form>`, "bot");
+      break;
+    case "date_picker":
+      appendMessage(`<label>${msg.content.label}</label><input type="date">`, "bot");
+      break;
+    case "number_input":
+      appendMessage(`<label>${msg.content.label}</label><input type="number" min="${msg.content.min}" max="${msg.content.max}" step="${msg.content.step}">`, "bot");
+      break;
+    case "slider":
+      appendMessage(`<label>${msg.content.label}</label><input type="range" min="${msg.content.min}" max="${msg.content.max}" value="${msg.content.value}">`, "bot");
+      break;
+    case "toggle_switch":
+      appendMessage(`<label>${msg.content.label}</label><input type="checkbox" ${msg.content.value ? "checked" : ""}>`, "bot");
+      break;
+    case "carousel":
+      let cards = msg.content.map(c => `
+        <div style="border:1px solid #ccc; display:inline-block; margin:5px; padding:5px; width:150px;">
+          <img src="${c.image}" style="width:100%"><h4>${c.title}</h4><p>${c.description}</p>
+          <button>${c.button.label}</button>
+        </div>`).join("");
+      appendMessage(`<div style="white-space:nowrap; overflow-x:auto;">${cards}</div>`, "bot");
+      break;
+    case "image":
+      appendMessage(`<img src="${msg.content}" style="max-width:100%;">`, "bot");
+      break;
+    case "video":
+      appendMessage(`<video controls width="100%"><source src="${msg.content}"></video>`, "bot");
+      break;
+    case "file":
+      appendMessage(`<a href="${msg.content.url}" target="_blank">${msg.content.name}</a>`, "bot");
+      break;
+    case "file_upload":
+      appendMessage(`<label>${msg.content.label}</label><input type="file">`, "bot");
+      break;
+    case "table":
+      let tableHtml = `<table><tr>${msg.content.headers.map(h => `<th>${h}</th>`).join("")}</tr>` +
+                      msg.content.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") +
+                      `</table>`;
+      appendMessage(tableHtml, "bot");
+      break;
+    case "progress_bar":
+      appendMessage(`<label>${msg.content.label}</label><div class="progress-container"><div class="progress-bar" style="width:${msg.content.value}%">${msg.content.value}%</div></div>`, "bot");
+      break;
+    case "chart":
+      let chartId = "chart_" + Math.random().toString(36).substr(2, 9);
+      appendMessage(`<canvas id="${chartId}" width="300" height="300"></canvas>`, "bot");
+      setTimeout(() => {
+        new Chart(document.getElementById(chartId), {
+          type: msg.content.chartType,
+          data: { labels: msg.content.labels, datasets: [{ data: msg.content.data, backgroundColor: ["#ff6384", "#36a2eb", "#cc65fe"] }] }
+        });
+      }, 50);
+      break;
+    case "source":
+      appendMessage("<b>Sources:</b><br>" + msg.content.map(s => `<a href="${s.url}" target="_blank">${s.title}</a>`).join("<br>"), "bot");
+      break;
+    case "feedback":
+      appendMessage(`<p>${msg.content.question}</p><button>👍</button><button>👎</button>`, "bot");
+      break;
+    case "alert":
+      appendMessage(`<div class="alert alert-${msg.content.level}">${msg.content.text}</div>`, "bot");
+      break;
+    case "loading":
+      appendMessage(`<i>${msg.content}</i> <span>⏳</span>`, "bot");
+      break;
+    case "audio":
+      appendMessage(`<audio controls><source src="${msg.content}"></audio>`, "bot");
+      break;
+    case "map":
+      appendMessage(`<iframe width="100%" height="200" frameborder="0" style="border:0"
+        src="https://www.google.com/maps?q=${msg.content.lat},${msg.content.lng}&hl=es;z=14&output=embed"></iframe>`, "bot");
+      break;
+    case "code_block":
+      appendMessage(`<pre><code>${msg.content.code}</code></pre>`, "bot");
+      break;
+    case "rich_card":
+      appendMessage(`<div style="border:1px solid #ccc; padding:10px;">
+        <img src="${msg.content.image}" style="max-width:100%">
+        <h3>${msg.content.title}</h3>
+        <p>${msg.content.description}</p>
+        <button>${msg.content.button.label}</button>
+      </div>`, "bot");
+      break;
+    case "accordion":
+      let accHtml = msg.content.map(a => `<button class="accordion">${a.title}</button><div class="accordion-content">${a.body}</div>`).join("");
+      appendMessage(accHtml, "bot");
+      document.querySelectorAll(".accordion").forEach(acc => {
+        acc.addEventListener("click", function() {
+          this.classList.toggle("active");
+          let panel = this.nextElementSibling;
+          panel.style.display = panel.style.display === "block" ? "none" : "block";
+        });
+      });
+      break;
+    case "chips":
+      appendMessage(msg.content.map(c => `<span class="chip">${c}</span>`).join(" "), "bot");
+      break;
+  }
+}
+
+// Example: Rendering from sample payload
+fetch("sample_payload.json")
+  .then(res => res.json())
+  .then(data => data.messages.forEach(msg => renderMessage(msg)));
+</script>
+</body>
+</html>
+
